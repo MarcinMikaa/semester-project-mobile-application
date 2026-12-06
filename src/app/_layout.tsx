@@ -1,7 +1,9 @@
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { EmptyState } from '../components/EmptyState';
+import { FlashBanner } from '../components/FlashBanner';
 import { DATABASE_NAME, migrateDatabase } from '../data/database';
 
 export default function RootLayout() {
@@ -19,9 +21,16 @@ export default function RootLayout() {
         console.error('Błąd inicjalizacji bazy danych', error);
         setDatabaseFailed(true);
       }}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
+      <View style={styles.root}>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        </Stack>
+        <FlashBanner />
+      </View>
     </SQLiteProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});
