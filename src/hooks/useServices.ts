@@ -13,7 +13,7 @@ export function useServices() {
     const activityRepository = createActivityRepository(db);
 
     return {
-      pets: createPetService(petRepository),
+      pets: createPetService(petRepository, activityRepository),
       activities: createActivityService(activityRepository, petRepository),
     };
   }, [db]);
