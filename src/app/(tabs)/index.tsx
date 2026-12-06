@@ -1,14 +1,36 @@
 import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityFiltersPanel } from '../../components/ActivityFiltersPanel';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingState } from '../../components/LoadingState';
+import { PrimaryButton } from '../../components/PrimaryButton';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
+import {
+  applyActivityFilters,
+  DEFAULT_ACTIVITY_FILTERS,
+  type ActivityFilters,
+} from '../../domain/activityFilters';
 import { formatDateTime } from '../../domain/dates';
 import { ACTIVITY_KIND_LABELS, type CareActivityWithPet } from '../../domain/types';
 import { useActivities } from '../../hooks/useActivities';
+import { usePets } from '../../hooks/usePets';
 
 export default function ActivitiesScreen() {
   const { data, loading, error, reload } = useActivities();
+  const petsQuery = usePets();
+  const [filters, setFilters] = useState<ActivityFilters>(DEFAULT_ACTIVITY_FILTERS);
+
+  const pets = petsQuery.data;
+  const effectiveFilters =
+    filters.petId !== null && pets !== undefined && !pets.some((pet) => pet.id === filters.petId)
+      ? { ...filters, petId: null }
+      : filters;
+
+  const visibleActivities = useMemo(
+    () => (data ? applyActivityFilters(data, effectiveFilters) : []),
+    [data, effectiveFilters],
+  );
 
   if (data === undefined) {
     if (error) {
@@ -29,10 +51,30 @@ export default function ActivitiesScreen() {
 
   return (
     <FlatList
-      data={data}
+      data={visibleActivities}
       keyExtractor={(item) => item.id}
       contentContainerStyle={styles.list}
       style={styles.background}
+      keyboardShouldPersistTaps="handled"
+      ListHeaderComponent={
+        <ActivityFiltersPanel
+          filters={effectiveFilters}
+          onChange={setFilters}
+          pets={pets ?? []}
+          resultCount={visibleActivities.length}
+          totalCount={data.length}
+        />
+      }
+      ListEmptyComponent={
+        <View style={styles.noResults}>
+          <Text style={styles.noResultsText}>Brak czynności pasujących do wyszukiwania i filtrów.</Text>
+          <PrimaryButton
+            label="Wyczyść filtry"
+            variant="secondary"
+            onPress={() => setFilters({ ...DEFAULT_ACTIVITY_FILTERS, sort: filters.sort })}
+          />
+        </View>
+      }
       renderItem={({ item }) => <ActivityListItem activity={item} />}
     />
   );
@@ -76,4 +118,6 @@ const styles = StyleSheet.create({
   itemDate: { fontSize: fontSize.sm, color: colors.textMuted },
   itemPet: { marginTop: spacing.xs, fontSize: fontSize.sm, color: colors.primary },
   itemDescription: { marginTop: spacing.xs, fontSize: fontSize.sm, color: colors.textMuted },
+  noResults: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xl },
+  noResultsText: { fontSize: fontSize.md, color: colors.textMuted, textAlign: 'center' },
 });

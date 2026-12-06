@@ -16,6 +16,7 @@ export type PetRepository = {
   getById(id: string): Promise<Pet | null>;
   insert(pet: Pet): Promise<void>;
   update(pet: Pet): Promise<void>;
+  delete(id: string): Promise<boolean>;
 };
 
 export function createPetRepository(db: SQLiteDatabase): PetRepository {
@@ -36,6 +37,11 @@ export function createPetRepository(db: SQLiteDatabase): PetRepository {
 
     async update(pet) {
       await db.runAsync('UPDATE pets SET name = ?, species = ? WHERE id = ?', pet.name, pet.species, pet.id);
+    },
+
+    async delete(id) {
+      const result = await db.runAsync('DELETE FROM pets WHERE id = ?', id);
+      return result.changes > 0;
     },
   };
 }

@@ -34,6 +34,15 @@ export default function TabsLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="summary"
+        options={{
+          title: 'Podsumowanie',
+          tabBarIcon: ({ color, size }) => (
+            <SymbolView name={{ ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' }} tintColor={color} size={size} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

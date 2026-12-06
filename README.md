@@ -1,10 +1,11 @@
 # PetCare - MOB-029
 
-Mobilna aplikacja do prowadzenia dziennika opieki nad zwierzętami. Opiekun zapisuje zwierzęta i czynności opiekuńcze (karmienie, spacer, terning, czy wizyta u weterynarza), przegląda je, wyszukuje i filtruje oraz widzi, ile czynności wykonano dla zwierzęcia w danym tygodniu.
+Mobilna aplikacja do prowadzenia dziennika opieki nad zwierzętami. Opiekun zapisuje zwierzęta i czynności opiekuńcze (karmienie, spacer, leki, pielęgnacja czy wizyta u weterynarza), przegląda je, wyszukuje i filtruje oraz widzi, ile czynności wykonano dla zwierzęcia w danym tygodniu.
 
 - Karta biznesowa: [`business-requirements_29.md`](business-requirements_29.md)
 - Wymagania wspólne: [`requirements.md`](requirements.md)
 - Zasady pracy: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- Architektura: [`docs/architecture.md`](docs/architecture.md)
 
 ## Technologia i wersje
 
@@ -40,10 +41,11 @@ Uzasadnienie wyboru: [`docs/technology-decision.md`](docs/technology-decision.md
 
 ## Instalacja
 
+```powershell
 git clone https://github.com/MarcinMikaa/semester-project-mobile-application.git
 cd semester-project-mobile-application
 npm ci
-
+```
 
 ## Uruchomienie
 
@@ -64,18 +66,19 @@ npx tsc --noEmit
 ## Zakres funkcji
 
 Zrealizowane:
-- [x] Szkielet aplikacji z nawigacją: zakładki Czynności i Zwierzęta (laboratorium 1 i 2)
-- [x] Zwierzęta: dodawanie, lista i edycja (FR-02)
-- [x] Czynności: dodawanie, lista i szczegóły z przypisaniem do zwierzęcia (FR-01 częściowo, FR-03, FR-04)
-- [x] Walidacja pól i komunikaty błędów (FR-08)
+- [x] Szkielet aplikacji z nawigacją: zakładki Czynności, Zwierzęta i Podsumowanie
+- [x] Czynności: dodawanie, lista, szczegóły, edycja i usuwanie z potwierdzeniem (FR-01, FR-03, FR-04)
+- [x] Zwierzęta: dodawanie, lista, edycja i usuwanie zablokowane, gdy zwierzę ma czynności (FR-02, BR-04)
+- [x] Wyszukiwanie w opisie, filtr po zwierzęciu i rodzaju, sortowanie po dacie w obu kierunkach (FR-05, FR-06, FR-07)
+- [x] Walidacja pól, komunikaty błędów, pustej listy, zapisu i usunięcia (FR-08, FR-09)
+- [x] Liczba czynności zwierzęcia w wybranym tygodniu (FR-10, BR-02)
 - [x] Trwałe przechowywanie danych w SQLite (FR-11)
 
 Planowane:
-- [ ] Edycja i usuwanie czynności, usuwanie zwierzęcia z blokadą (FR-01, BR-04)
-- [ ] Wyszukiwanie, filtrowanie i sortowanie (FR-05–FR-07)
-- [ ] Liczba czynności zwierzęcia w tygodniu (FR-10)
-
+- [ ] Testy automatyczne i CI w GitHub Actions
+- [ ] Dokumentacja testów i bezpieczeństwa
 
 ## Znane ograniczenia
 
 - Aplikacja jest testowana na ten moment tylko na Androidzie.
+- Imiona zwierząt zaczynające się od polskiej litery mogą trafić na koniec listy (sortowanie `COLLATE NOCASE` rozpoznaje tylko litery ASCII).
