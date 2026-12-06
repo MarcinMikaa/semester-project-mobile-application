@@ -31,6 +31,9 @@ export type ActivityRepository = {
   getAll(): Promise<CareActivityWithPet[]>;
   getById(id: string): Promise<CareActivityWithPet | null>;
   insert(activity: CareActivity): Promise<void>;
+  update(activity: CareActivity): Promise<boolean>;
+  delete(id: string): Promise<boolean>;
+  countByPet(petId: string): Promise<number>;
 };
 
 export function createActivityRepository(db: SQLiteDatabase): ActivityRepository {
@@ -54,6 +57,31 @@ export function createActivityRepository(db: SQLiteDatabase): ActivityRepository
         activity.date,
         activity.description,
       );
+    },
+
+    async update(activity) {
+      const result = await db.runAsync(
+        'UPDATE care_activities SET pet_id = ?, kind = ?, date = ?, description = ? WHERE id = ?',
+        activity.petId,
+        activity.kind,
+        activity.date,
+        activity.description,
+        activity.id,
+      );
+      return result.changes > 0;
+    },
+
+    async delete(id) {
+      const result = await db.runAsync('DELETE FROM care_activities WHERE id = ?', id);
+      return result.changes > 0;
+    },
+
+    async countByPet(petId) {
+      const row = await db.getFirstAsync<{ count: number }>(
+        'SELECT COUNT(*) AS count FROM care_activities WHERE pet_id = ?',
+        petId,
+      );
+      return row?.count ?? 0;
     },
   };
 }
