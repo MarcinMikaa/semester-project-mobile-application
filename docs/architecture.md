@@ -4,41 +4,47 @@
 
 ```text
 src/
-├── app/                        ekrany (expo-router)
-│   ├── _layout.tsx             stos nawigacji, otwarcie bazy i migracja
+├── app/                          ekrany (expo-router)
+│   ├── _layout.tsx               stos nawigacji, otwarcie bazy, migracja, komunikat po zapisie
 │   ├── (tabs)/
-│   │   ├── _layout.tsx         zakładki Czynności i Zwierzęta
-│   │   ├── index.tsx           lista czynności
-│   │   └── pets.tsx            lista zwierząt
+│   │   ├── _layout.tsx           zakładki Czynności, Zwierzęta i Podsumowanie
+│   │   ├── index.tsx             lista czynności z wyszukiwaniem, filtrami i sortowaniem
+│   │   ├── pets.tsx              lista zwierząt
+│   │   └── summary.tsx           liczba czynności zwierząt w wybranym tygodniu
 │   ├── activity/
-│   │   ├── [id].tsx            szczegóły czynności
-│   │   └── form.tsx            formularz czynności
+│   │   ├── [id].tsx              szczegóły czynności, edycja i usuwanie
+│   │   └── form.tsx              formularz czynności (dodawanie i edycja)
 │   └── pet/
-│       └── form.tsx            formularz zwierzęcia (dodawanie i edycja)
-├── components/                 komponenty wielokrotnego użytku
-│   ├── ChoiceChips.tsx         wybór jednej wartości z listy
-│   ├── DateTimeField.tsx       wybór daty i godziny
-│   ├── EmptyState.tsx          komunikat pustej listy lub błędu
-│   ├── ErrorBanner.tsx         błąd całego formularza
-│   ├── FormField.tsx           pole tekstowe z etykietą i błędem
-│   ├── LoadingState.tsx        wskaźnik wczytywania
-│   └── PrimaryButton.tsx       główny przycisk
-├── constants/theme.ts          kolory, odstępy, rozmiary czcionek
-├── domain/                     czysty TypeScript, bez Reacta i bazy
-│   ├── types.ts                encje i rodzaje czynności
-│   ├── validation.ts           reguły walidacji
-│   └── dates.ts                formatowanie dat
-├── services/                   operacje biznesowe
-│   ├── petService.ts
+│       └── form.tsx              formularz zwierzęcia (dodawanie, edycja i usuwanie)
+├── components/                   komponenty wielokrotnego użytku
+│   ├── ActivityFiltersPanel.tsx  wyszukiwanie, filtry i sortowanie listy czynności
+│   ├── ChoiceChips.tsx           wybór jednej wartości z listy
+│   ├── DateTimeField.tsx         wybór daty i godziny
+│   ├── EmptyState.tsx            komunikat pustej listy lub błędu
+│   ├── ErrorBanner.tsx           błąd całego formularza
+│   ├── FlashBanner.tsx           krótki komunikat po zapisie lub usunięciu
+│   ├── FormField.tsx             pole tekstowe z etykietą i błędem
+│   ├── LoadingState.tsx          wskaźnik wczytywania
+│   └── PrimaryButton.tsx         przycisk (warianty: główny, drugorzędny, usuwanie)
+├── constants/theme.ts            kolory, odstępy, rozmiary czcionek
+├── domain/                       czysty TypeScript, bez Reacta i bazy
+│   ├── types.ts                  encje i rodzaje czynności
+│   ├── validation.ts             reguły walidacji
+│   ├── dates.ts                  formatowanie dat
+│   ├── activityFilters.ts        wyszukiwanie, filtrowanie i sortowanie czynności
+│   └── weeklySummary.ts          tydzień od poniedziałku i liczba czynności zwierząt
+├── services/                     operacje biznesowe
+│   ├── petService.ts             w tym blokada usuwania zwierzęcia z czynnościami
 │   ├── activityService.ts
-│   └── result.ts               wynik operacji: dane albo błędy
-├── hooks/                      połączenie ekranów z serwisami
-│   ├── useServices.ts          składa serwisy z repozytoriami
-│   ├── useFocusQuery.ts        pobieranie danych przy wejściu na ekran
+│   └── result.ts                 wynik operacji: dane albo błędy
+├── hooks/                        połączenie ekranów z serwisami
+│   ├── useServices.ts            składa serwisy z repozytoriami
+│   ├── useFocusQuery.ts          pobieranie danych przy wejściu na ekran
+│   ├── useFlashMessage.ts        globalny komunikat po zapisie lub usunięciu
 │   ├── usePets.ts
 │   └── useActivities.ts
-└── data/                       dostęp do danych
-    ├── database.ts             migracje i ustawienia SQLite
+└── data/                         dostęp do danych
+    ├── database.ts               migracje i ustawienia SQLite
     ├── petRepository.ts
     └── activityRepository.ts
 ```
@@ -53,13 +59,14 @@ flowchart TD
     AF["Formularz czynności"]
     PL["Lista zwierząt"]
     PF["Formularz zwierzęcia"]
+    SU["Podsumowanie tygodnia"]
   end
   subgraph STATE["Stan ekranów (src/hooks)"]
     H["useActivities, usePets<br/>pobieranie danych przy wejściu na ekran"]
   end
   subgraph LOGIC["Logika aplikacji (src/services, src/domain)"]
     S["activityService, petService"]
-    V["walidacja i reguły biznesowe"]
+    V["walidacja, filtry, podsumowanie tygodnia"]
   end
   subgraph DATA["Dostęp do danych (src/data)"]
     R["activityRepository, petRepository"]
@@ -77,7 +84,7 @@ flowchart TD
   H -->|"stan do wyświetlenia"| UI
 ```
 
-Zależności idą tylko w jedną stronę: ekrany korzystają z hooków, hooki z serwisów, a serwisy z repozytoriów i domeny. Domena nie importuje niczego z Reacta ani z bazy, więc reguły walidacji można testować w Node bez emulatora. Repozytoria są jedynym miejscem z zapytaniami SQL i to w nich nazwy kolumn (`pet_id`) zamieniają się na pola obiektów (`petId`).
+Zależności idą tylko w jedną stronę: ekrany korzystają z hooków, hooki z serwisów, a serwisy z repozytoriów i domeny. Domena nie importuje niczego z Reacta ani z bazy, więc walidację, filtry i podsumowanie tygodnia można testować w Node bez emulatora. Repozytoria są jedynym miejscem z zapytaniami SQL i to w nich nazwy kolumn (`pet_id`) zamieniają się na pola obiektów (`petId`).
 
 ## Model danych
 
@@ -92,11 +99,19 @@ Zależności idą tylko w jedną stronę: ekrany korzystają z hooków, hooki z 
 | | date | tekst ISO 8601 w UTC | Tak | data i godzina wykonania czynności |
 | | description | tekst, od 1 do 500 znaków | Tak | opis czynności |
 
-Jedno zwierzę ma wiele czynności (relacja 1:N). Spójność pilnują dwie warstwy. Serwis przed zapisem czynności sprawdza, czy zwierzę istnieje. Baza ma klucz obcy z `ON DELETE RESTRICT` oraz ograniczenie `CHECK` na rodzaj czynności. SQLite domyślnie nie sprawdza kluczy obcych, dlatego `database.ts` przy każdym otwarciu połączenia wykonuje `PRAGMA foreign_keys = ON`. Wersja schematu jest zapisana w `PRAGMA user_version`, więc kolejne migracje dopisuje się jako nowe kroki bez utraty danych.
+Jedno zwierzę ma wiele czynności (relacja 1:N). Spójność pilnują dwie warstwy. Serwis przed zapisem czynności sprawdza, czy zwierzę istnieje, a przed usunięciem zwierzęcia liczy jego czynności i blokuje usunięcie z komunikatem. Baza ma klucz obcy z `ON DELETE RESTRICT` oraz ograniczenie `CHECK` na rodzaj czynności. SQLite domyślnie nie sprawdza kluczy obcych, dlatego `database.ts` przy każdym otwarciu połączenia wykonuje `PRAGMA foreign_keys = ON`. Wersja schematu jest zapisana w `PRAGMA user_version`, więc kolejne migracje dopisuje się jako nowe kroki bez utraty danych.
 
 ## Zarządzanie stanem
 
-Wartości pól formularza są stanem lokalnym ekranu (`useState`) i istnieją tylko do zapisu albo wyjścia z ekranu. Dane trwałe są w SQLite, które jest jedynym źródłem prawdy. Listy i szczegóły pobierają dane przez `useFocusQuery` przy każdym wejściu na ekran, więc po zapisie i powrocie zawsze pokazują aktualny stan bazy. Między ekranami przekazywany jest tylko identyfikator rekordu w trasie, a ekran sam wczytuje dane.
+| Stan | Gdzie | Czas życia |
+| --- | --- | --- |
+| zwierzęta i czynności | SQLite (`petcare.db`) | trwały, jedyne źródło prawdy |
+| wartości i błędy formularza | `useState` w ekranie formularza | do zapisu albo wyjścia z ekranu |
+| wyszukiwanie, filtry, sortowanie | `useState` w liście czynności | do restartu aplikacji |
+| wybrany tydzień w podsumowaniu | `useState` w ekranie podsumowania | do restartu aplikacji |
+| komunikat po zapisie lub usunięciu | moduł `useFlashMessage` (`useSyncExternalStore`) | 3 sekundy |
+
+Listy, szczegóły i podsumowanie pobierają dane przez `useFocusQuery` przy każdym wejściu na ekran, więc po zapisie, edycji lub usunięciu i powrocie zawsze pokazują aktualny stan bazy. Między ekranami przekazywany jest tylko identyfikator rekordu w trasie, a ekran sam wczytuje dane. Komunikat po zapisie jest globalny, bo formularz zamyka się zaraz po zapisie i nie mógłby go pokazać.
 
 ## Nawigacja
 
@@ -105,27 +120,34 @@ flowchart LR
   subgraph TABS["Zakładki"]
     AL["Lista czynności<br/>(tabs)/index.tsx"]
     PL["Lista zwierząt<br/>(tabs)/pets.tsx"]
+    SU["Podsumowanie<br/>(tabs)/summary.tsx"]
   end
   AL -- "dotknięcie czynności" --> AD["Szczegóły czynności<br/>activity/[id].tsx"]
   AL -- "przycisk Dodaj" --> AF["Formularz czynności<br/>activity/form.tsx"]
-  AF -- "Zapisz / Anuluj" --> AL
-  AD -- "Wstecz" --> AL
+  AD -- "Edytuj" --> AF
+  AF -- "Zapisz (nowa)" --> AL
+  AF -- "Zapisz (edycja)" --> AD
+  AD -- "Usuń po potwierdzeniu" --> AL
   PL -- "przycisk Dodaj lub dotknięcie zwierzęcia" --> PF["Formularz zwierzęcia<br/>pet/form.tsx"]
-  PF -- "Zapisz / Anuluj" --> PL
+  PF -- "Zapisz / Usuń" --> PL
   AF -. "brak zwierząt: Dodaj zwierzę" .-> PF
+  SU -. "brak zwierząt: Dodaj zwierzę" .-> PF
 ```
 
 ## Decyzje projektowe
 
 | Decyzja | Wybrane rozwiązanie | Alternatywa | Uzasadnienie |
 | --- | --- | --- | --- |
-| Zarządzanie stanem | stan w hookach Reacta; listy pobierają dane z bazy przy każdym wejściu na ekran (`useFocusEffect`), a stan formularza jest lokalny w ekranie | Zustand (globalny magazyn stanu) | baza jest jedynym źródłem prawdy, więc dodatkowa kopia danych w pamięci nie jest potrzebna. To też jedna zależność mniej |
-| Przechowywanie danych | SQLite przez `expo-sqlite`, wersja schematu w `PRAGMA user_version` | AsyncStorage (zapis klucz-wartość w JSON) | relacja zwierzę-czynności wymaga klucza obcego, a wyszukiwanie, filtrowanie i sortowanie to zapytania do bazy |
-| Nawigacja | expo-router: zakładki Czynności i Zwierzęta, a w nich stos ekranów | React Navigation konfigurowana ręcznie | expo-router jest w szablonie projektu, trasy wynikają z nazw plików, a id rekordu przechodzi w adresie trasy |
-| Separacja logiki od UI | ekrany wywołują serwisy, serwisy korzystają z repozytoriów, a repozytoria z SQLite; walidacja to czyste funkcje TypeScript | logika i zapytania bezpośrednio w komponentach ekranów | reguły da się testować bez emulatora i działają tak samo na wielu ekranach |
+| Zarządzanie stanem | stan w hookach Reacta, listy pobierają dane z bazy przy każdym wejściu na ekran (`useFocusEffect`), a stan formularza i filtrów jest lokalny w ekranie | Zustand (globalny magazyn stanu) | baza jest jedynym źródłem prawdy, więc dodatkowa kopia danych w pamięci nie jest potrzebna. To też jedna zależność mniej |
+| Przechowywanie danych | SQLite przez `expo-sqlite`, wersja schematu w `PRAGMA user_version` | AsyncStorage (zapis klucz-wartość w JSON) | relacja zwierzę-czynności wymaga klucza obcego i blokady usuwania |
+| Nawigacja | expo-router: zakładki Czynności, Zwierzęta i Podsumowanie, a w nich stos ekranów | React Navigation konfigurowana ręcznie | expo-router jest w szablonie projektu, trasy wynikają z nazw plików, a id rekordu przechodzi w adresie trasy |
+| Separacja logiki od UI | ekrany wywołują serwisy, serwisy korzystają z repozytoriów, a repozytoria z SQLite; walidacja, filtry i podsumowanie to czyste funkcje TypeScript | logika i zapytania bezpośrednio w komponentach ekranów | reguły da się testować bez emulatora i działają tak samo na wielu ekranach |
+| Usuwanie zwierzęcia | blokada, gdy zwierzę ma czynności: serwis zwraca komunikat z ich liczbą, a baza ma `ON DELETE RESTRICT` | usuwanie kaskadowe | karta wymaga blokady z czytelnym komunikatem, kaskada skasowałaby historię opieki bez ostrzeżenia |
+| Wyszukiwanie, filtry, sortowanie | czysta funkcja `applyActivityFilters` na liście pobranej z bazy | zapytanie SQL z `WHERE` i `ORDER BY` dla każdej zmiany filtra | jeden użytkownik ma najwyżej kilkaset rekordów, które lista i tak pobiera, czystą funkcję łatwo przetestować |
+| Edycja | ten sam formularz co przy dodawaniu, tryb wynika z `id` w trasie; zapis przez `UPDATE ... WHERE id = ?` | osobny ekran edycji | mniej kodu, te same walidacje; edycja nigdy nie wywołuje `INSERT`, więc nie tworzy duplikatu |
 
 ## Ograniczenia
 
-- **Pobieranie przy każdym wejściu na ekran.** Listy wczytują dane z bazy za każdym razem, gdy ekran staje się aktywny. Przy kilkuset rekordach to nie problem, ale przy dużej liczbie danych potrzebne byłoby stronicowanie albo wspólny magazyn stanu.
+- **Pobieranie przy każdym wejściu na ekran.** Listy wczytują dane z bazy za każdym razem, gdy ekran staje się aktywny, a filtry działają w pamięci na całej liście. Przy kilkuset rekordach to nie problem, ale przy dużej liczbie danych potrzebne byłoby stronicowanie i filtrowanie w SQL.
 - **Sortowanie po imieniu.** Zwierzęta są sortowane przez `COLLATE NOCASE` z SQLite, które rozpoznaje tylko litery ASCII. Imiona zaczynające się od polskiej litery, np. Łatka, mogą więc trafić na koniec listy.
 - **Tylko Android.** Aplikacja jest sprawdzana tylko na Androidzie, a widok wyboru daty na iOS nie był testowany.
