@@ -1,11 +1,17 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState, type ReactNode } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingState } from '../../components/LoadingState';
+import { PrimaryButton } from '../../components/PrimaryButton';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
 import { formatDateTime } from '../../domain/dates';
-import { ACTIVITY_KIND_LABELS } from '../../domain/types';
+import { ACTIVITY_KIND_LABELS, type CareActivityWithPet } from '../../domain/types';
 import { useActivity } from '../../hooks/useActivities';
+import { showFlashMessage } from '../../hooks/useFlashMessage';
+import { useServices } from '../../hooks/useServices';
+import { ACTIVITY_NOT_FOUND_MESSAGE } from '../../services/activityService';
+import { DELETE_FAILED_MESSAGE } from '../../services/result';
 
 const TITLE = 'Szczegóły czynności';
 
@@ -13,8 +19,42 @@ export default function ActivityDetailsScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
   const { data, loading, error, reload } = useActivity(id);
+  const { activities } = useServices();
+  const [deleting, setDeleting] = useState(false);
+  const deletingRef = useRef(false);
 
-  let content: React.ReactNode;
+  function confirmDelete(activity: CareActivityWithPet) {
+    Alert.alert(
+      'Usunąć czynność?',
+      `${ACTIVITY_KIND_LABELS[activity.kind]}, ${activity.petName}, ${formatDateTime(activity.date)}. Tej operacji nie można cofnąć.`,
+      [
+        { text: 'Anuluj', style: 'cancel' },
+        { text: 'Usuń', style: 'destructive', onPress: () => void handleDelete(activity.id) },
+      ],
+      { cancelable: true },
+    );
+  }
+
+  async function handleDelete(activityId: string) {
+    if (deletingRef.current) return;
+    deletingRef.current = true;
+    setDeleting(true);
+
+    const result = await activities.remove(activityId);
+
+    if (result.ok) {
+      showFlashMessage('Usunięto czynność.');
+      router.back();
+      return;
+    }
+
+    deletingRef.current = false;
+    setDeleting(false);
+    Alert.alert('Nie udało się usunąć', result.errors.form ?? DELETE_FAILED_MESSAGE);
+    reload();
+  }
+
+  let content: ReactNode;
   if (data === undefined) {
     content = error ? (
       <EmptyState message="Nie udało się wczytać czynności." actionLabel="Spróbuj ponownie" onAction={reload} />
@@ -22,7 +62,7 @@ export default function ActivityDetailsScreen() {
       <LoadingState />
     ) : null;
   } else if (data === null) {
-    content = <EmptyState message="Nie znaleziono czynności. Mogła zostać usunięta." />;
+    content = <EmptyState message={ACTIVITY_NOT_FOUND_MESSAGE} />;
   } else {
     content = (
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -31,6 +71,20 @@ export default function ActivityDetailsScreen() {
           <DetailRow label="Zwierzę" value={data.petName} />
           <DetailRow label="Data i godzina" value={formatDateTime(data.date)} />
           <DetailRow label="Opis" value={data.description} />
+        </View>
+        <View style={styles.actions}>
+          <PrimaryButton
+            label="Edytuj"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/activity/form', params: { id: data.id } })}
+            disabled={deleting}
+          />
+          <PrimaryButton
+            label={deleting ? 'Usuwanie…' : 'Usuń'}
+            variant="danger"
+            onPress={() => confirmDelete(data)}
+            disabled={deleting}
+          />
         </View>
       </ScrollView>
     );
@@ -55,7 +109,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg },
+  content: { padding: spacing.lg, gap: spacing.lg },
   card: {
     padding: spacing.lg,
     borderRadius: radius,
@@ -64,6 +118,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     gap: spacing.lg,
   },
+  actions: { gap: spacing.md },
   row: { gap: spacing.xs },
   label: { fontSize: fontSize.sm, fontWeight: '600', color: colors.textMuted },
   value: { fontSize: fontSize.md, color: colors.text },
