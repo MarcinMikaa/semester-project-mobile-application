@@ -60,7 +60,7 @@ export function validateActivity(input: ActivityInput, now: Date = new Date()): 
     errors.date = 'Podaj datę czynności.';
   } else if (Number.isNaN(input.date.getTime())) {
     errors.date = 'Podaj poprawną datę.';
-  } else if (input.date.getTime() > now.getTime() + 24 * 60 * 60 * 1000) {
+  } else if (input.date.getTime() > now.getTime()) {
     errors.date = 'Data nie może być z przyszłości.';
   } else if (input.date.getTime() < MIN_ACTIVITY_DATE.getTime()) {
     errors.date = 'Data nie może być wcześniejsza niż 01.01.2000.';
