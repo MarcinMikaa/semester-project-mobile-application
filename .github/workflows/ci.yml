@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Typy, lint i testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v7
+
+      - name: Node.js 22 z cache npm
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalacja zależności
+        run: npm ci
+
+      - name: Sprawdzenie typów
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Testy
+        run: npm test -- --ci
