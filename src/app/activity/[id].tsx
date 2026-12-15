@@ -75,12 +75,14 @@ export default function ActivityDetailsScreen() {
         <View style={styles.actions}>
           <PrimaryButton
             label="Edytuj"
+            accessibilityLabel="Edytuj czynność"
             variant="secondary"
             onPress={() => router.push({ pathname: '/activity/form', params: { id: data.id } })}
             disabled={deleting}
           />
           <PrimaryButton
             label={deleting ? 'Usuwanie…' : 'Usuń'}
+            accessibilityLabel="Usuń czynność"
             variant="danger"
             onPress={() => confirmDelete(data)}
             disabled={deleting}

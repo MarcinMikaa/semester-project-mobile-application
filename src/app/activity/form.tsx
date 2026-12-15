@@ -172,6 +172,7 @@ export default function ActivityFormScreen() {
           maxLength={ACTIVITY_DESCRIPTION_MAX_LENGTH}
           multiline
           placeholder="np. spacer po parku, 30 minut"
+          hint="Nie wpisuj danych osobowych, np. numeru telefonu czy adresu."
         />
         <PrimaryButton label={saving ? 'Zapisywanie…' : 'Zapisz'} onPress={handleSave} disabled={saving} />
       </ScrollView>

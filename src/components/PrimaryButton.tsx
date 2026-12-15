@@ -8,6 +8,7 @@ type PrimaryButtonProps = {
   onPress: () => void;
   disabled?: boolean;
   variant?: ButtonVariant;
+  accessibilityLabel?: string;
 };
 
 const VARIANT_COLORS: Record<ButtonVariant, { background: string; border: string; text: string }> = {
@@ -16,12 +17,19 @@ const VARIANT_COLORS: Record<ButtonVariant, { background: string; border: string
   danger: { background: colors.surface, border: colors.danger, text: colors.danger },
 };
 
-export function PrimaryButton({ label, onPress, disabled = false, variant = 'primary' }: PrimaryButtonProps) {
+export function PrimaryButton({
+  label,
+  onPress,
+  disabled = false,
+  variant = 'primary',
+  accessibilityLabel,
+}: PrimaryButtonProps) {
   const variantColors = VARIANT_COLORS[variant];
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
