@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcinMikaa/semester-project-mobile-application/actions/workflows/ci.yml/badge.svg)](https://github.com/MarcinMikaa/semester-project-mobile-application/actions/workflows/ci.yml)
 
-Mobilna aplikacja do prowadzenia dziennika opieki nad zwierzętami. Opiekun zapisuje zwierzęta i czynności opiekuńcze (karmienie, spacer, leki, pielęgnacja czy wizyta u weterynarza), przegląda je, wyszukuje i filtruje oraz widzi, ile czynności wykonano dla zwierzęcia w danym tygodniu.
+Mobilna aplikacja do prowadzenia dziennika opieki nad zwierzętami. Opiekun zapisuje zwierzęta i czynności opiekuńcze (karmienie, spacer, leki, pielęgnacja czy wizyta u weterynarza), przegląda je, wyszukuje i filtruje, planuje czynności na kolejne dni oraz widzi, ile czynności wykonano dla zwierzęcia w danym tygodniu.
 
 - Karta biznesowa: [`business-requirements_29.md`](business-requirements_29.md)
 - Wymagania wspólne: [`requirements.md`](requirements.md)
@@ -26,7 +26,7 @@ Uzasadnienie wyboru: [`docs/technology-decision.md`](docs/technology-decision.md
 | Node.js             | 22.22.2                                                  |
 | npm                 | 10.9.7                                                   |
 | Android Studio      | 2026.2.2                                                 |
-| Urządzenie testowe  | emulator Medium Phone (API 37), Expo Go                  |
+| Urządzenie testowe  | emulator Medium Phone (API 37) i iPhone, Expo Go         |
 | System deweloperski | Windows 11                                               |
 | Baza danych         | expo-sqlite ~58.0.18                                     |
 | Identyfikatory UUID | expo-crypto ~58.0.8                                      |
@@ -64,6 +64,19 @@ npm ci
 
 3. Naciśnij `a`. Expo CLI zainstaluje na emulatorze Expo Go zgodne z SDK 58 i otworzy aplikację.
 
+### Na iPhonie
+
+Expo Go na iOS wymaga zalogowania na to samo konto Expo w terminalu i w aplikacji.
+
+1. Zaloguj się w terminalu bez przeglądarki. Jeśli konto zakładasz przez Google, najpierw ustaw hasło w ustawieniach konta na expo.dev.
+
+   ```powershell
+   npx expo login --no-browser
+   ```
+
+2. W Expo Go dotknij awatara w prawym górnym rogu i zaloguj się na to samo konto.
+3. Uruchom `npx expo start` i zeskanuj kod QR aparatem iPhone'a. Telefon i komputer muszą być w tej samej sieci Wi-Fi, a Expo Go potrzebuje zgody na dostęp do sieci lokalnej. Jeśli sieć blokuje połączenie, użyj `npx expo start --tunnel`.
+
 ## Testy
 
 ```powershell
@@ -76,14 +89,15 @@ Te same kroki wykonuje CI w GitHub Actions przy każdym `push` i pull requeście
 
 ## Zakres funkcji
 
-- [x] Szkielet aplikacji z nawigacją: zakładki Czynności, Zwierzęta i Podsumowanie
+- [x] Szkielet aplikacji z nawigacją: zakładki Czynności, Plan, Zwierzęta i Tydzień (podsumowanie)
 - [x] Czynności: dodawanie, lista, szczegóły, edycja i usuwanie z potwierdzeniem (FR-01, FR-03, FR-04)
 - [x] Zwierzęta: dodawanie, lista, edycja i usuwanie zablokowane, gdy zwierzę ma czynności (FR-02, BR-04)
 - [x] Wyszukiwanie w opisie, filtr po zwierzęciu i rodzaju, sortowanie po dacie w obu kierunkach (FR-05, FR-06, FR-07)
 - [x] Walidacja pól, komunikaty błędów, pustej listy, zapisu i usunięcia (FR-08, FR-09)
-- [x] Liczba czynności zwierzęcia w wybranym tygodniu (FR-10, BR-02)
+- [x] Liczba czynności zwierzęcia w wybranym tygodniu, po rozwinięciu lista tych czynności (FR-10, BR-02)
 - [x] Trwałe przechowywanie danych w SQLite (FR-11)
 - [x] Testy automatyczne i CI w GitHub Actions
+- [x] Planowanie czynności (v1.1.0): zakładka Plan z zaległymi i nadchodzącymi, oznaczanie jako wykonanej
 
 ## Znane ograniczenia
 
