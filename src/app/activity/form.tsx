@@ -9,8 +9,21 @@ import { FormField } from '../../components/FormField';
 import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { colors, spacing } from '../../constants/theme';
-import { ACTIVITY_KINDS, ACTIVITY_KIND_LABELS, type ActivityInput } from '../../domain/types';
-import { ACTIVITY_DESCRIPTION_MAX_LENGTH, MIN_ACTIVITY_DATE, type ValidationErrors } from '../../domain/validation';
+import { addDays } from '../../domain/dates';
+import {
+  ACTIVITY_KINDS,
+  ACTIVITY_KIND_LABELS,
+  ACTIVITY_STATUSES,
+  ACTIVITY_STATUS_LABELS,
+  type ActivityInput,
+  type ActivityStatus,
+} from '../../domain/types';
+import {
+  ACTIVITY_DESCRIPTION_MAX_LENGTH,
+  latestPlannedDate,
+  MIN_ACTIVITY_DATE,
+  type ValidationErrors,
+} from '../../domain/validation';
 import { showFlashMessage } from '../../hooks/useFlashMessage';
 import { usePets } from '../../hooks/usePets';
 import { useServices } from '../../hooks/useServices';
@@ -24,19 +37,26 @@ const KIND_OPTIONS = ACTIVITY_KINDS.map((kind) => ({
   label: ACTIVITY_KIND_LABELS[kind],
 }));
 
-function createEmptyValues(): ActivityInput {
-  return { petId: '', kind: null, date: new Date(), description: '', status: 'done' };
+const STATUS_OPTIONS = ACTIVITY_STATUSES.map((status) => ({
+  value: status,
+  label: ACTIVITY_STATUS_LABELS[status],
+}));
+
+function createEmptyValues(status: ActivityStatus): ActivityInput {
+  const date = status === 'planned' ? addDays(new Date(), 1) : new Date();
+  return { petId: '', kind: null, date, description: '', status };
 }
 
 export default function ActivityFormScreen() {
-  const params = useLocalSearchParams<{ id?: string }>();
+  const params = useLocalSearchParams<{ id?: string; status?: string }>();
   const activityId = typeof params.id === 'string' && params.id.length > 0 ? params.id : null;
+  const initialStatus: ActivityStatus = params.status === 'planned' ? 'planned' : 'done';
   const isEdit = activityId !== null;
   const title = isEdit ? 'Edycja czynności' : 'Nowa czynność';
 
   const { activities } = useServices();
   const petsQuery = usePets();
-  const [values, setValues] = useState<ActivityInput>(createEmptyValues);
+  const [values, setValues] = useState<ActivityInput>(() => createEmptyValues(initialStatus));
   const [errors, setErrors] = useState<ActivityFormErrors>({});
   const [loadState, setLoadState] = useState<LoadState>(isEdit ? 'loading' : 'ready');
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -84,6 +104,15 @@ export default function ActivityFormScreen() {
     setErrors((current) => ({ ...current, [field]: undefined, form: undefined }));
   }
 
+  function setStatus(status: ActivityStatus) {
+    setValues((current) => {
+      const now = new Date();
+      const date = status === 'done' && current.date !== null && current.date > now ? now : current.date;
+      return { ...current, status, date };
+    });
+    setErrors((current) => ({ ...current, status: undefined, date: undefined, form: undefined }));
+  }
+
   async function handleSave() {
     if (savingRef.current) return;
     savingRef.current = true;
@@ -92,7 +121,8 @@ export default function ActivityFormScreen() {
     const result = activityId === null ? await activities.create(values) : await activities.update(activityId, values);
 
     if (result.ok) {
-      showFlashMessage(isEdit ? 'Zapisano zmiany.' : 'Dodano czynność.');
+      const addedMessage = values.status === 'planned' ? 'Zaplanowano czynność.' : 'Dodano czynność.';
+      showFlashMessage(isEdit ? 'Zapisano zmiany.' : addedMessage);
       router.back();
       return;
     }
@@ -147,6 +177,13 @@ export default function ActivityFormScreen() {
         keyboardShouldPersistTaps="handled">
         <ErrorBanner message={errors.form} />
         <ChoiceChips
+          label="Status"
+          options={STATUS_OPTIONS}
+          selected={values.status}
+          onSelect={setStatus}
+          error={errors.status}
+        />
+        <ChoiceChips
           label="Zwierzę"
           options={petOptions}
           selected={values.petId === '' ? null : values.petId}
@@ -161,11 +198,11 @@ export default function ActivityFormScreen() {
           error={errors.kind}
         />
         <DateTimeField
-          label="Data i godzina"
+          label={values.status === 'planned' ? 'Termin' : 'Data i godzina'}
           value={values.date ?? new Date()}
           onChange={(date) => setField('date', date)}
           minimumDate={MIN_ACTIVITY_DATE}
-          maximumDate={new Date()}
+          maximumDate={values.status === 'planned' ? latestPlannedDate(new Date()) : new Date()}
           error={errors.date}
         />
         <FormField
