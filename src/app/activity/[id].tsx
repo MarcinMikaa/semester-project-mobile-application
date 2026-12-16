@@ -65,7 +65,10 @@ export default function ActivityDetailsScreen() {
     content = <EmptyState message={ACTIVITY_NOT_FOUND_MESSAGE} />;
   } else {
     content = (
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        style={styles.screen}
+        contentContainerStyle={styles.content}>
         <View style={styles.card}>
           <DetailRow label="Rodzaj" value={ACTIVITY_KIND_LABELS[data.kind]} />
           <DetailRow label="Zwierzę" value={data.petName} />
