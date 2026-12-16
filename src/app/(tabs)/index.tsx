@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   itemPressed: { opacity: 0.85 },
-  itemHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
+  itemHeader: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: spacing.sm },
   itemTitle: { fontSize: fontSize.md, fontWeight: '600', color: colors.text, flexShrink: 1 },
   itemDate: { fontSize: fontSize.sm, color: colors.textMuted },
   itemPet: { marginTop: spacing.xs, fontSize: fontSize.sm, color: colors.primary },

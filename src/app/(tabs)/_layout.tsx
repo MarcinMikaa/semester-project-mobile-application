@@ -38,6 +38,7 @@ export default function TabsLayout() {
         name="summary"
         options={{
           title: 'Podsumowanie',
+          tabBarLabel: 'Tydzień',
           tabBarIcon: ({ color, size }) => (
             <SymbolView name={{ ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' }} tintColor={color} size={size} />
           ),
