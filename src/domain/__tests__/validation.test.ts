@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import type { ActivityInput } from '../types';
+import type { ActivityInput, ActivityStatus } from '../types';
 import { ACTIVITY_DESCRIPTION_MAX_LENGTH, hasErrors, validateActivity, validatePet } from '../validation';
 
 const NOW = new Date(2026, 10, 18, 12, 0);
@@ -40,6 +40,25 @@ describe('validateActivity', () => {
     expect(validateActivity(activityInput({ date: new Date(1999, 11, 31, 23, 59) }), NOW).date).toBe(
       'Data nie może być wcześniejsza niż 01.01.2000.',
     );
+  });
+
+  it('zaplanowana: przyjmuje termin do 365 dni naprzód, dalszy odrzuca (granica)', () => {
+    const plannedAt = (date: Date) => validateActivity(activityInput({ status: 'planned', date }), NOW).date;
+
+    expect(plannedAt(new Date(2027, 10, 18, 12, 0))).toBeUndefined();
+    expect(plannedAt(new Date(2027, 10, 18, 12, 1))).toBe('Termin może być najwyżej 365 dni naprzód.');
+  });
+
+  it('zaplanowana: przyjmuje termin, który już minął (czynność zaległa)', () => {
+    const errors = validateActivity(activityInput({ status: 'planned', date: new Date(2026, 10, 1, 9, 0) }), NOW);
+
+    expect(errors.date).toBeUndefined();
+  });
+
+  it('wymaga poprawnego statusu', () => {
+    const errors = validateActivity(activityInput({ status: 'unknown' as unknown as ActivityStatus }), NOW);
+
+    expect(errors.status).toBe('Wybierz, czy czynność jest wykonana, czy zaplanowana.');
   });
 
   it('odrzuca niepoprawną datę', () => {

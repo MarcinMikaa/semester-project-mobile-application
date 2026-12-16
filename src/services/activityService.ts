@@ -1,6 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import type { ActivityRepository } from '../data/activityRepository';
 import type { PetRepository } from '../data/petRepository';
+import { markActivityDone } from '../domain/activityStatus';
 import type { ActivityInput, CareActivity, CareActivityWithPet } from '../domain/types';
 import { hasErrors, validateActivity } from '../domain/validation';
 import { DELETE_FAILED_MESSAGE, SAVE_FAILED_MESSAGE, type ActionResult, type ServiceResult } from './result';
@@ -15,6 +16,7 @@ export type ActivityService = {
   create(input: ActivityInput): Promise<ActivityResult>;
   update(id: string, input: ActivityInput): Promise<ActivityResult>;
   remove(id: string): Promise<ActionResult>;
+  markDone(id: string): Promise<ActionResult>;
 };
 
 export function createActivityService(
@@ -91,6 +93,27 @@ export function createActivityService(
       } catch (error) {
         console.error('Nie udało się usunąć czynności', error);
         return { ok: false, errors: { form: DELETE_FAILED_MESSAGE } };
+      }
+    },
+
+    async markDone(id) {
+      try {
+        const activity = await activities.getById(id);
+        if (!activity) {
+          return { ok: false, errors: { form: ACTIVITY_NOT_FOUND_MESSAGE } };
+        }
+        if (activity.status === 'done') {
+          return { ok: true, value: null };
+        }
+
+        const updated = await activities.update(markActivityDone(activity, now()));
+        if (!updated) {
+          return { ok: false, errors: { form: ACTIVITY_NOT_FOUND_MESSAGE } };
+        }
+        return { ok: true, value: null };
+      } catch (error) {
+        console.error('Nie udało się oznaczyć czynności jako wykonanej', error);
+        return { ok: false, errors: { form: SAVE_FAILED_MESSAGE } };
       }
     },
   };

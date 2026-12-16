@@ -45,6 +45,15 @@ describe('activityService.create', () => {
     });
   });
 
+  it('zapisuje zaplanowaną czynność z terminem w przyszłości', async () => {
+    const { service, activities } = await setup();
+
+    const result = await service.create(input({ status: 'planned', date: new Date(2026, 10, 25, 9, 0) }));
+
+    expect(result.ok).toBe(true);
+    expect(activities.get('id-1')?.status).toBe('planned');
+  });
+
   it('nie zapisuje czynności bez rodzaju (MOB-029-BR-01)', async () => {
     const { service, activities } = await setup();
 
@@ -114,5 +123,21 @@ describe('activityService.remove', () => {
     expect(await service.remove('id-1')).toEqual({ ok: true, value: null });
     expect(activities.size).toBe(0);
     expect(await service.remove('id-1')).toEqual({ ok: false, errors: { form: ACTIVITY_NOT_FOUND_MESSAGE } });
+  });
+});
+
+describe('activityService.markDone', () => {
+  it('oznacza zaplanowaną czynność jako wykonaną, a termin z przyszłości zamienia na "teraz"', async () => {
+    const { service, activities } = await setup();
+    await service.create(input({ status: 'planned', date: new Date(2026, 10, 20, 9, 0) }));
+
+    expect(await service.markDone('id-1')).toEqual({ ok: true, value: null });
+    expect(activities.get('id-1')).toMatchObject({ status: 'done', date: NOW.toISOString() });
+  });
+
+  it('zwraca komunikat, gdy czynności już nie ma', async () => {
+    const { service } = await setup();
+
+    expect(await service.markDone('brak')).toEqual({ ok: false, errors: { form: ACTIVITY_NOT_FOUND_MESSAGE } });
   });
 });

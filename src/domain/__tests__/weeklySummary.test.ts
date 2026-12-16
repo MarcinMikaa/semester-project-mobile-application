@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import type { Pet } from '../types';
+import type { ActivityStatus, Pet } from '../types';
 import { addWeeks, countActivitiesPerPetInWeek, formatWeekRange, startOfWeek } from '../weeklySummary';
 
 const PETS: Pet[] = [
@@ -8,7 +8,11 @@ const PETS: Pet[] = [
   { id: 'nemo', name: 'Nemo', species: 'rybka' },
 ];
 
-const at = (petId: string, date: Date) => ({ petId, date: date.toISOString() });
+const at = (petId: string, date: Date, status: ActivityStatus = 'done') => ({
+  petId,
+  date: date.toISOString(),
+  status,
+});
 
 const WEEK_START = new Date(2026, 10, 30);
 
@@ -51,6 +55,14 @@ describe('countActivitiesPerPetInWeek (MOB-029-BR-02)', () => {
   });
 
   it('pomija czynność z niepoprawną datą', () => {
-    expect(countActivitiesPerPetInWeek(PETS, [{ petId: 'burek', date: 'nie-data' }], WEEK_START)[0].count).toBe(0);
+    const activities = [{ petId: 'burek', date: 'nie-data', status: 'done' as const }];
+
+    expect(countActivitiesPerPetInWeek(PETS, activities, WEEK_START)[0].count).toBe(0);
+  });
+
+  it('nie liczy zaplanowanych czynności', () => {
+    const activities = [at('burek', new Date(2026, 11, 1, 9, 0)), at('burek', new Date(2026, 11, 2, 9, 0), 'planned')];
+
+    expect(countActivitiesPerPetInWeek(PETS, activities, WEEK_START)[0].count).toBe(1);
   });
 });

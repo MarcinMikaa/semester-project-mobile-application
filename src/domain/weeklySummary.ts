@@ -20,13 +20,14 @@ export function addWeeks(weekStart: Date, weeks: number): Date {
 
 export function countActivitiesPerPetInWeek(
   pets: readonly Pet[],
-  activities: readonly Pick<CareActivity, 'petId' | 'date'>[],
+  activities: readonly Pick<CareActivity, 'petId' | 'date' | 'status'>[],
   weekStart: Date,
 ): PetWeekCount[] {
   const weekEnd = addWeeks(weekStart, 1);
   const counts = new Map<string, number>();
 
   for (const activity of activities) {
+    if (activity.status !== 'done') continue;
     const date = new Date(activity.date);
     if (date >= weekStart && date < weekEnd) {
       counts.set(activity.petId, (counts.get(activity.petId) ?? 0) + 1);
