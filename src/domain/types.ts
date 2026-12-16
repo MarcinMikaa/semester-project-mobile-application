@@ -15,6 +15,19 @@ export function isActivityKind(value: string): value is ActivityKind {
   return (ACTIVITY_KINDS as readonly string[]).includes(value);
 }
 
+export const ACTIVITY_STATUSES = ['done', 'planned'] as const;
+
+export type ActivityStatus = (typeof ACTIVITY_STATUSES)[number];
+
+export const ACTIVITY_STATUS_LABELS: Record<ActivityStatus, string> = {
+  done: 'Wykonana',
+  planned: 'Zaplanowana',
+};
+
+export function isActivityStatus(value: string): value is ActivityStatus {
+  return (ACTIVITY_STATUSES as readonly string[]).includes(value);
+}
+
 export type Pet = {
   id: string;
   name: string;
@@ -27,6 +40,7 @@ export type CareActivity = {
   kind: ActivityKind;
   date: string;
   description: string;
+  status: ActivityStatus;
 };
 
 export type CareActivityWithPet = CareActivity & {
@@ -43,4 +57,5 @@ export type ActivityInput = {
   kind: ActivityKind | null;
   date: Date | null;
   description: string;
+  status: ActivityStatus;
 };

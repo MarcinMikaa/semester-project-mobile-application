@@ -18,22 +18,54 @@ export function addWeeks(weekStart: Date, weeks: number): Date {
   return new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + weeks * DAYS_IN_WEEK);
 }
 
-export function countActivitiesPerPetInWeek(
+export type PetWeekActivities<T> = {
+  petId: string;
+  petName: string;
+  activities: T[];
+};
+
+type WeekActivity = Pick<CareActivity, 'petId' | 'date' | 'status'>;
+
+function byDateAscending(a: WeekActivity, b: WeekActivity): number {
+  if (a.date === b.date) return 0;
+  return a.date < b.date ? -1 : 1;
+}
+
+export function groupActivitiesByPetInWeek<T extends WeekActivity>(
   pets: readonly Pet[],
-  activities: readonly Pick<CareActivity, 'petId' | 'date'>[],
+  activities: readonly T[],
   weekStart: Date,
-): PetWeekCount[] {
+): PetWeekActivities<T>[] {
   const weekEnd = addWeeks(weekStart, 1);
-  const counts = new Map<string, number>();
+  const byPet = new Map<string, T[]>();
 
   for (const activity of activities) {
+    if (activity.status !== 'done') continue;
     const date = new Date(activity.date);
     if (date >= weekStart && date < weekEnd) {
-      counts.set(activity.petId, (counts.get(activity.petId) ?? 0) + 1);
+      const list = byPet.get(activity.petId) ?? [];
+      list.push(activity);
+      byPet.set(activity.petId, list);
     }
   }
 
-  return pets.map((pet) => ({ petId: pet.id, petName: pet.name, count: counts.get(pet.id) ?? 0 }));
+  return pets.map((pet) => ({
+    petId: pet.id,
+    petName: pet.name,
+    activities: (byPet.get(pet.id) ?? []).sort(byDateAscending),
+  }));
+}
+
+export function countActivitiesPerPetInWeek(
+  pets: readonly Pet[],
+  activities: readonly WeekActivity[],
+  weekStart: Date,
+): PetWeekCount[] {
+  return groupActivitiesByPetInWeek(pets, activities, weekStart).map((group) => ({
+    petId: group.petId,
+    petName: group.petName,
+    count: group.activities.length,
+  }));
 }
 
 export function formatWeekRange(weekStart: Date): string {

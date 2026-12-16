@@ -50,7 +50,8 @@ export function ActivityFiltersPanel({ filters, onChange, pets, resultCount, tot
         </View>
         <View style={styles.rowItem}>
           <PrimaryButton
-            label={filters.sort === 'newest' ? 'Od najnowszych' : 'Od najstarszych'}
+            label={filters.sort === 'newest' ? 'Najnowsze' : 'Najstarsze'}
+            accessibilityLabel={`Sortowanie: ${filters.sort === 'newest' ? 'od najnowszych' : 'od najstarszych'}`}
             variant="secondary"
             onPress={() => update({ sort: filters.sort === 'newest' ? 'oldest' : 'newest' })}
           />

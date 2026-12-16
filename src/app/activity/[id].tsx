@@ -5,13 +5,14 @@ import { EmptyState } from '../../components/EmptyState';
 import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
+import { isOverdue } from '../../domain/activityStatus';
 import { formatDateTime } from '../../domain/dates';
-import { ACTIVITY_KIND_LABELS, type CareActivityWithPet } from '../../domain/types';
+import { ACTIVITY_KIND_LABELS, ACTIVITY_STATUS_LABELS, type CareActivityWithPet } from '../../domain/types';
 import { useActivity } from '../../hooks/useActivities';
 import { showFlashMessage } from '../../hooks/useFlashMessage';
 import { useServices } from '../../hooks/useServices';
 import { ACTIVITY_NOT_FOUND_MESSAGE } from '../../services/activityService';
-import { DELETE_FAILED_MESSAGE } from '../../services/result';
+import { DELETE_FAILED_MESSAGE, SAVE_FAILED_MESSAGE } from '../../services/result';
 
 const TITLE = 'Szczegóły czynności';
 
@@ -22,6 +23,8 @@ export default function ActivityDetailsScreen() {
   const { activities } = useServices();
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
+  const [marking, setMarking] = useState(false);
+  const markingRef = useRef(false);
 
   function confirmDelete(activity: CareActivityWithPet) {
     Alert.alert(
@@ -54,6 +57,23 @@ export default function ActivityDetailsScreen() {
     reload();
   }
 
+  async function handleMarkDone(activityId: string) {
+    if (markingRef.current) return;
+    markingRef.current = true;
+    setMarking(true);
+
+    const result = await activities.markDone(activityId);
+
+    markingRef.current = false;
+    setMarking(false);
+    if (result.ok) {
+      showFlashMessage('Oznaczono jako wykonaną.');
+    } else {
+      Alert.alert('Nie udało się zapisać', result.errors.form ?? SAVE_FAILED_MESSAGE);
+    }
+    reload();
+  }
+
   let content: ReactNode;
   if (data === undefined) {
     content = error ? (
@@ -64,28 +84,42 @@ export default function ActivityDetailsScreen() {
   } else if (data === null) {
     content = <EmptyState message={ACTIVITY_NOT_FOUND_MESSAGE} />;
   } else {
+    const planned = data.status === 'planned';
+    const statusText = isOverdue(data, new Date()) ? 'Zaplanowana, termin minął' : ACTIVITY_STATUS_LABELS[data.status];
+    const busy = deleting || marking;
     content = (
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        style={styles.screen}
+        contentContainerStyle={styles.content}>
         <View style={styles.card}>
+          <DetailRow label="Status" value={statusText} />
           <DetailRow label="Rodzaj" value={ACTIVITY_KIND_LABELS[data.kind]} />
           <DetailRow label="Zwierzę" value={data.petName} />
-          <DetailRow label="Data i godzina" value={formatDateTime(data.date)} />
+          <DetailRow label={planned ? 'Termin' : 'Data i godzina'} value={formatDateTime(data.date)} />
           <DetailRow label="Opis" value={data.description} />
         </View>
         <View style={styles.actions}>
+          {planned ? (
+            <PrimaryButton
+              label={marking ? 'Zapisywanie…' : 'Oznacz jako wykonaną'}
+              onPress={() => void handleMarkDone(data.id)}
+              disabled={busy}
+            />
+          ) : null}
           <PrimaryButton
             label="Edytuj"
             accessibilityLabel="Edytuj czynność"
             variant="secondary"
             onPress={() => router.push({ pathname: '/activity/form', params: { id: data.id } })}
-            disabled={deleting}
+            disabled={busy}
           />
           <PrimaryButton
             label={deleting ? 'Usuwanie…' : 'Usuń'}
             accessibilityLabel="Usuń czynność"
             variant="danger"
             onPress={() => confirmDelete(data)}
-            disabled={deleting}
+            disabled={busy}
           />
         </View>
       </ScrollView>

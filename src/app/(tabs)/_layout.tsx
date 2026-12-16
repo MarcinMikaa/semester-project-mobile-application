@@ -21,6 +21,27 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="plan"
+        options={{
+          title: 'Plan',
+          tabBarIcon: ({ color, size }) => (
+            <SymbolView
+              name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}
+              tintColor={color}
+              size={size}
+            />
+          ),
+          headerRight: () => (
+            <Link
+              href={{ pathname: '/activity/form', params: { status: 'planned' } }}
+              style={styles.headerLink}
+              accessibilityLabel="Zaplanuj czynność">
+              Dodaj
+            </Link>
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="pets"
         options={{
           title: 'Zwierzęta',
@@ -38,6 +59,7 @@ export default function TabsLayout() {
         name="summary"
         options={{
           title: 'Podsumowanie',
+          tabBarLabel: 'Tydzień',
           tabBarIcon: ({ color, size }) => (
             <SymbolView name={{ ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' }} tintColor={color} size={size} />
           ),

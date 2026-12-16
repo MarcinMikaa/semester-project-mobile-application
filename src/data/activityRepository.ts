@@ -1,5 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import type { ActivityKind, CareActivity, CareActivityWithPet } from '../domain/types';
+import { isActivityStatus, type ActivityKind, type CareActivity, type CareActivityWithPet } from '../domain/types';
 
 type ActivityRow = {
   id: string;
@@ -7,6 +7,7 @@ type ActivityRow = {
   kind: string;
   date: string;
   description: string;
+  status: string;
   pet_name: string;
 };
 
@@ -17,12 +18,13 @@ function toActivity(row: ActivityRow): CareActivityWithPet {
     kind: row.kind as ActivityKind,
     date: row.date,
     description: row.description,
+    status: isActivityStatus(row.status) ? row.status : 'done',
     petName: row.pet_name,
   };
 }
 
 const SELECT_WITH_PET = `
-  SELECT a.id, a.pet_id, a.kind, a.date, a.description, p.name AS pet_name
+  SELECT a.id, a.pet_id, a.kind, a.date, a.description, a.status, p.name AS pet_name
   FROM care_activities a
   JOIN pets p ON p.id = a.pet_id
 `;
@@ -50,22 +52,24 @@ export function createActivityRepository(db: SQLiteDatabase): ActivityRepository
 
     async insert(activity) {
       await db.runAsync(
-        'INSERT INTO care_activities (id, pet_id, kind, date, description) VALUES (?, ?, ?, ?, ?)',
+        'INSERT INTO care_activities (id, pet_id, kind, date, description, status) VALUES (?, ?, ?, ?, ?, ?)',
         activity.id,
         activity.petId,
         activity.kind,
         activity.date,
         activity.description,
+        activity.status,
       );
     },
 
     async update(activity) {
       const result = await db.runAsync(
-        'UPDATE care_activities SET pet_id = ?, kind = ?, date = ?, description = ? WHERE id = ?',
+        'UPDATE care_activities SET pet_id = ?, kind = ?, date = ?, description = ?, status = ? WHERE id = ?',
         activity.petId,
         activity.kind,
         activity.date,
         activity.description,
+        activity.status,
         activity.id,
       );
       return result.changes > 0;

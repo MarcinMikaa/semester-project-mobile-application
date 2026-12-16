@@ -22,8 +22,8 @@ export default function RootLayout() {
         setDatabaseFailed(true);
       }}>
       <View style={styles.root}>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'PetCare' }} />
         </Stack>
         <FlashBanner />
       </View>

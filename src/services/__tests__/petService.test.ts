@@ -14,7 +14,13 @@ async function setup() {
 }
 
 async function addActivity(service: Awaited<ReturnType<typeof setup>>['activityService'], petId: string) {
-  const result = await service.create({ petId, kind: 'walk', date: new Date(2026, 10, 18, 8, 0), description: 'Spacer' });
+  const result = await service.create({
+    petId,
+    kind: 'walk',
+    date: new Date(2026, 10, 18, 8, 0),
+    description: 'Spacer',
+    status: 'done',
+  });
   if (!result.ok) throw new Error('Nie udało się przygotować danych testu');
   return result.value.id;
 }

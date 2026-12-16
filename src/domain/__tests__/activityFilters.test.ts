@@ -3,7 +3,7 @@ import { applyActivityFilters, countActiveFilters, DEFAULT_ACTIVITY_FILTERS } fr
 import type { ActivityKind, CareActivityWithPet } from '../types';
 
 function activity(id: string, petId: string, kind: ActivityKind, date: Date, description: string): CareActivityWithPet {
-  return { id, petId, kind, date: date.toISOString(), description, petName: petId };
+  return { id, petId, kind, date: date.toISOString(), description, status: 'done', petName: petId };
 }
 
 const ACTIVITIES = [
