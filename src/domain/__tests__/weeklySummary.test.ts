@@ -1,6 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 import type { ActivityStatus, Pet } from '../types';
-import { addWeeks, countActivitiesPerPetInWeek, formatWeekRange, startOfWeek } from '../weeklySummary';
+import {
+  addWeeks,
+  countActivitiesPerPetInWeek,
+  formatWeekRange,
+  groupActivitiesByPetInWeek,
+  startOfWeek,
+} from '../weeklySummary';
 
 const PETS: Pet[] = [
   { id: 'burek', name: 'Burek', species: 'pies' },
@@ -64,5 +70,25 @@ describe('countActivitiesPerPetInWeek (MOB-029-BR-02)', () => {
     const activities = [at('burek', new Date(2026, 11, 1, 9, 0)), at('burek', new Date(2026, 11, 2, 9, 0), 'planned')];
 
     expect(countActivitiesPerPetInWeek(PETS, activities, WEEK_START)[0].count).toBe(1);
+  });
+});
+
+describe('groupActivitiesByPetInWeek', () => {
+  it('przypisuje wykonane czynności tygodnia do zwierząt, od poniedziałku, bez zaplanowanych i spoza tygodnia', () => {
+    const activities = [
+      { id: 'b2', ...at('burek', new Date(2026, 11, 3, 18, 0)) },
+      { id: 'b1', ...at('burek', new Date(2026, 10, 30, 8, 0)) },
+      { id: 'plan', ...at('burek', new Date(2026, 11, 2, 9, 0), 'planned') },
+      { id: 'wcześniej', ...at('burek', new Date(2026, 10, 29, 23, 59)) },
+      { id: 'm1', ...at('mruczek', new Date(2026, 11, 6, 23, 59)) },
+    ];
+
+    const groups = groupActivitiesByPetInWeek(PETS, activities, WEEK_START);
+
+    expect(groups.map((group) => [group.petName, group.activities.map((activity) => activity.id)])).toEqual([
+      ['Burek', ['b1', 'b2']],
+      ['Mruczek', ['m1']],
+      ['Nemo', []],
+    ]);
   });
 });
