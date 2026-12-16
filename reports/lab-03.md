@@ -96,7 +96,7 @@ Sprawdziłem też wyszukiwanie, filtry, sortowanie i podsumowanie tygodnia:
 ## Materiały dowodowe i historia pracy
 
 - Issue: [#7](https://github.com/MarcinMikaa/semester-project-mobile-application/issues/7)
-- Pull Request: [#4](https://github.com/MarcinMikaa/semester-project-mobile-application/pull/8)
+- Pull Request: [#8](https://github.com/MarcinMikaa/semester-project-mobile-application/pull/8)
 - Commity:
   - `431a994` feat(data): add update, delete and count to repositories
   - `8052277` feat(domain): add update and delete to services

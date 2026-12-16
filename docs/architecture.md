@@ -28,15 +28,18 @@ src/
 │   └── PrimaryButton.tsx         przycisk (warianty: główny, drugorzędny, usuwanie)
 ├── constants/theme.ts            kolory, odstępy, rozmiary czcionek
 ├── domain/                       czysty TypeScript, bez Reacta i bazy
+│   ├── __tests__/                testy walidacji, filtrów i podsumowania tygodnia (Jest)
 │   ├── types.ts                  encje i rodzaje czynności
 │   ├── validation.ts             reguły walidacji
 │   ├── dates.ts                  formatowanie dat
 │   ├── activityFilters.ts        wyszukiwanie, filtrowanie i sortowanie czynności
 │   └── weeklySummary.ts          tydzień od poniedziałku i liczba czynności zwierząt
 ├── services/                     operacje biznesowe
+│   ├── __tests__/                testy CRUD i blokady usuwania z repozytoriami w pamięci
 │   ├── petService.ts             w tym blokada usuwania zwierzęcia z czynnościami
 │   ├── activityService.ts
 │   └── result.ts                 wynik operacji: dane albo błędy
+├── test-utils/                   repozytoria w pamięci używane tylko w testach
 ├── hooks/                        połączenie ekranów z serwisami
 │   ├── useServices.ts            składa serwisy z repozytoriami
 │   ├── useFocusQuery.ts          pobieranie danych przy wejściu na ekran
@@ -141,13 +144,16 @@ flowchart LR
 | Zarządzanie stanem | stan w hookach Reacta, listy pobierają dane z bazy przy każdym wejściu na ekran (`useFocusEffect`), a stan formularza i filtrów jest lokalny w ekranie | Zustand (globalny magazyn stanu) | baza jest jedynym źródłem prawdy, więc dodatkowa kopia danych w pamięci nie jest potrzebna. To też jedna zależność mniej |
 | Przechowywanie danych | SQLite przez `expo-sqlite`, wersja schematu w `PRAGMA user_version` | AsyncStorage (zapis klucz-wartość w JSON) | relacja zwierzę-czynności wymaga klucza obcego i blokady usuwania |
 | Nawigacja | expo-router: zakładki Czynności, Zwierzęta i Podsumowanie, a w nich stos ekranów | React Navigation konfigurowana ręcznie | expo-router jest w szablonie projektu, trasy wynikają z nazw plików, a id rekordu przechodzi w adresie trasy |
-| Separacja logiki od UI | ekrany wywołują serwisy, serwisy korzystają z repozytoriów, a repozytoria z SQLite; walidacja, filtry i podsumowanie to czyste funkcje TypeScript | logika i zapytania bezpośrednio w komponentach ekranów | reguły da się testować bez emulatora i działają tak samo na wielu ekranach |
+| Separacja logiki od UI | ekrany wywołują serwisy, serwisy korzystają z repozytoriów, a repozytoria z SQLite, walidacja, filtry i podsumowanie to czyste funkcje TypeScript | logika i zapytania bezpośrednio w komponentach ekranów | reguły da się testować bez emulatora i działają tak samo na wielu ekranach |
 | Usuwanie zwierzęcia | blokada, gdy zwierzę ma czynności: serwis zwraca komunikat z ich liczbą, a baza ma `ON DELETE RESTRICT` | usuwanie kaskadowe | karta wymaga blokady z czytelnym komunikatem, kaskada skasowałaby historię opieki bez ostrzeżenia |
 | Wyszukiwanie, filtry, sortowanie | czysta funkcja `applyActivityFilters` na liście pobranej z bazy | zapytanie SQL z `WHERE` i `ORDER BY` dla każdej zmiany filtra | jeden użytkownik ma najwyżej kilkaset rekordów, które lista i tak pobiera, czystą funkcję łatwo przetestować |
-| Edycja | ten sam formularz co przy dodawaniu, tryb wynika z `id` w trasie; zapis przez `UPDATE ... WHERE id = ?` | osobny ekran edycji | mniej kodu, te same walidacje; edycja nigdy nie wywołuje `INSERT`, więc nie tworzy duplikatu |
+| Edycja | ten sam formularz co przy dodawaniu, tryb wynika z `id` w trasie, zapis przez `UPDATE ... WHERE id = ?` | osobny ekran edycji | mniej kodu, te same walidacje, edycja nigdy nie wywołuje `INSERT`, więc nie tworzy duplikatu |
+
+## Testy i CI
+
+Testy w Jest (preset `jest-expo`) sprawdzają domenę i serwisy, bez ekranów i bez SQLite. Serwisy dostają repozytoria jako parametr, więc w testach podajemy repozytoria w pamięci z `src/test-utils`. Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) przy każdym `push` i pull requeście instaluje zależności i uruchamia `typecheck`, `lint` i testy. Szczegóły w [`testing.md`](testing.md).
 
 ## Ograniczenia
 
 - **Pobieranie przy każdym wejściu na ekran.** Listy wczytują dane z bazy za każdym razem, gdy ekran staje się aktywny, a filtry działają w pamięci na całej liście. Przy kilkuset rekordach to nie problem, ale przy dużej liczbie danych potrzebne byłoby stronicowanie i filtrowanie w SQL.
 - **Sortowanie po imieniu.** Zwierzęta są sortowane przez `COLLATE NOCASE` z SQLite, które rozpoznaje tylko litery ASCII. Imiona zaczynające się od polskiej litery, np. Łatka, mogą więc trafić na koniec listy.
-- **Tylko Android.** Aplikacja jest sprawdzana tylko na Androidzie, a widok wyboru daty na iOS nie był testowany.
