@@ -24,6 +24,7 @@ const input = (overrides: Partial<ActivityInput> = {}): ActivityInput => ({
   kind: 'walk',
   date: new Date(2026, 10, 18, 8, 0),
   description: '  Spacer w parku  ',
+  status: 'done',
   ...overrides,
 });
 
@@ -40,6 +41,7 @@ describe('activityService.create', () => {
       kind: 'walk',
       date: new Date(2026, 10, 18, 8, 0).toISOString(),
       description: 'Spacer w parku',
+      status: 'done',
     });
   });
 

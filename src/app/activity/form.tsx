@@ -25,7 +25,7 @@ const KIND_OPTIONS = ACTIVITY_KINDS.map((kind) => ({
 }));
 
 function createEmptyValues(): ActivityInput {
-  return { petId: '', kind: null, date: new Date(), description: '' };
+  return { petId: '', kind: null, date: new Date(), description: '', status: 'done' };
 }
 
 export default function ActivityFormScreen() {
@@ -60,6 +60,7 @@ export default function ActivityFormScreen() {
           kind: activity.kind,
           date: new Date(activity.date),
           description: activity.description,
+          status: activity.status,
         });
         setLoadState('ready');
       })

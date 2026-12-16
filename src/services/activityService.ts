@@ -42,6 +42,7 @@ export function createActivityService(
         kind: input.kind,
         date: input.date.toISOString(),
         description: input.description.trim(),
+        status: input.status,
       },
     };
   }

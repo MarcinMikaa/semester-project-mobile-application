@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 export const DATABASE_NAME = 'petcare.db';
 
-const LATEST_SCHEMA_VERSION = 1;
+const LATEST_SCHEMA_VERSION = 2;
 
 export async function migrateDatabase(db: SQLiteDatabase): Promise<void> {
   await db.execAsync('PRAGMA journal_mode = WAL;');
@@ -37,8 +37,17 @@ export async function migrateDatabase(db: SQLiteDatabase): Promise<void> {
         CREATE INDEX IF NOT EXISTS idx_care_activities_pet_id ON care_activities (pet_id);
         CREATE INDEX IF NOT EXISTS idx_care_activities_date ON care_activities (date);
       `);
+      await db.execAsync('PRAGMA user_version = 1;');
     });
   }
 
-  await db.execAsync(`PRAGMA user_version = ${LATEST_SCHEMA_VERSION};`);
+  if (currentVersion < 2) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(`
+        ALTER TABLE care_activities
+          ADD COLUMN status TEXT NOT NULL DEFAULT 'done' CHECK (status IN ('done', 'planned'));
+      `);
+      await db.execAsync('PRAGMA user_version = 2;');
+    });
+  }
 }

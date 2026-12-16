@@ -10,6 +10,7 @@ function activityInput(overrides: Partial<ActivityInput> = {}): ActivityInput {
     kind: 'walk',
     date: new Date(2026, 10, 18, 11, 0),
     description: 'Spacer w parku',
+    status: 'done',
     ...overrides,
   };
 }
