@@ -36,6 +36,7 @@ export function useFocusQuery<T>(query: () => Promise<T>): QueryState<T> {
       return () => {
         active = false;
       };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [query, attempt]),
   );
 

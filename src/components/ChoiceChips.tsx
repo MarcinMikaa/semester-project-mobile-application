@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: TOUCH_TARGET / 2,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     backgroundColor: colors.surface,
     justifyContent: 'center',
   },

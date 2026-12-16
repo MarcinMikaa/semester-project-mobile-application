@@ -22,10 +22,13 @@ export default function ActivitiesScreen() {
   const [filters, setFilters] = useState<ActivityFilters>(DEFAULT_ACTIVITY_FILTERS);
 
   const pets = petsQuery.data;
-  const effectiveFilters =
-    filters.petId !== null && pets !== undefined && !pets.some((pet) => pet.id === filters.petId)
-      ? { ...filters, petId: null }
-      : filters;
+  const effectiveFilters = useMemo(
+    () =>
+      filters.petId !== null && pets !== undefined && !pets.some((pet) => pet.id === filters.petId)
+        ? { ...filters, petId: null }
+        : filters,
+    [filters, pets],
+  );
 
   const visibleActivities = useMemo(
     () => (data ? applyActivityFilters(data, effectiveFilters) : []),

@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     minHeight: TOUCH_TARGET,
     paddingHorizontal: spacing.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: radius,
     backgroundColor: colors.surface,
     fontSize: fontSize.md,

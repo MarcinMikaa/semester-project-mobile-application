@@ -1,11 +1,16 @@
 # PetCare - MOB-029
 
+[![CI](https://github.com/MarcinMikaa/semester-project-mobile-application/actions/workflows/ci.yml/badge.svg)](https://github.com/MarcinMikaa/semester-project-mobile-application/actions/workflows/ci.yml)
+
 Mobilna aplikacja do prowadzenia dziennika opieki nad zwierzętami. Opiekun zapisuje zwierzęta i czynności opiekuńcze (karmienie, spacer, leki, pielęgnacja czy wizyta u weterynarza), przegląda je, wyszukuje i filtruje oraz widzi, ile czynności wykonano dla zwierzęcia w danym tygodniu.
 
 - Karta biznesowa: [`business-requirements_29.md`](business-requirements_29.md)
 - Wymagania wspólne: [`requirements.md`](requirements.md)
 - Zasady pracy: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - Architektura: [`docs/architecture.md`](docs/architecture.md)
+- Testy: [`docs/testing.md`](docs/testing.md)
+- Bezpieczeństwo i prywatność: [`docs/security.md`](docs/security.md)
+- Użycie narzędzi AI: [`docs/ai-usage.md`](docs/ai-usage.md)
 
 ## Technologia i wersje
 
@@ -21,23 +26,24 @@ Uzasadnienie wyboru: [`docs/technology-decision.md`](docs/technology-decision.md
 | Node.js             | 22.22.2                                                  |
 | npm                 | 10.9.7                                                   |
 | Android Studio      | 2026.2.2                                                 |
-| Urządzenie testowe  | emulator Pixel 10 Pro, Android 16 (API 36), Expo Go      |
+| Urządzenie testowe  | emulator Medium Phone (API 37), Expo Go                  |
 | System deweloperski | Windows 11                                               |
 | Baza danych         | expo-sqlite ~58.0.18                                     |
 | Identyfikatory UUID | expo-crypto ~58.0.8                                      |
 | Wybór daty i godziny| @react-native-community/datetimepicker 9.2.1             |
+| Testy               | Jest 30, jest-expo ~58.0.14                              |
+| Lint                | ESLint 9, eslint-config-expo ~58.0.4                     |
 
 ## Wymagania środowiskowe
 
 - Git
 - Node.js w wersji z tabeli
 - Android Studio z zainstalowanymi:
-  - Android SDK Platform 36
+  - Android SDK Platform
   - Android SDK Build-Tools
   - Android Emulator
   - Android SDK Platform-Tools
   - utworzonym urządzeniem wirtualnym (AVD)
-
 
 ## Instalacja
 
@@ -49,23 +55,27 @@ npm ci
 
 ## Uruchomienie
 
-1. Uruchom emulator Android Studio
+1. Uruchom emulator w Android Studio.
 2. W katalogu projektu wpisz:
-   npx expo start
-   
-3. Naciśnij `a`. Expo CLI zainstaluje na emulatorze Expo Go zgodne z SDK 58 i otworzy aplikację.
 
+   ```powershell
+   npx expo start
+   ```
+
+3. Naciśnij `a`. Expo CLI zainstaluje na emulatorze Expo Go zgodne z SDK 58 i otworzy aplikację.
 
 ## Testy
 
-Testy automatyczne nie zostały jeszcze dodane
+```powershell
+npm test
+npm run typecheck
+npm run lint
+```
 
-npx tsc --noEmit
-
+Te same kroki wykonuje CI w GitHub Actions przy każdym `push` i pull requeście. Opis testów i scenariusze ręczne: [`docs/testing.md`](docs/testing.md).
 
 ## Zakres funkcji
 
-Zrealizowane:
 - [x] Szkielet aplikacji z nawigacją: zakładki Czynności, Zwierzęta i Podsumowanie
 - [x] Czynności: dodawanie, lista, szczegóły, edycja i usuwanie z potwierdzeniem (FR-01, FR-03, FR-04)
 - [x] Zwierzęta: dodawanie, lista, edycja i usuwanie zablokowane, gdy zwierzę ma czynności (FR-02, BR-04)
@@ -73,12 +83,9 @@ Zrealizowane:
 - [x] Walidacja pól, komunikaty błędów, pustej listy, zapisu i usunięcia (FR-08, FR-09)
 - [x] Liczba czynności zwierzęcia w wybranym tygodniu (FR-10, BR-02)
 - [x] Trwałe przechowywanie danych w SQLite (FR-11)
-
-Planowane:
-- [ ] Testy automatyczne i CI w GitHub Actions
-- [ ] Dokumentacja testów i bezpieczeństwa
+- [x] Testy automatyczne i CI w GitHub Actions
 
 ## Znane ograniczenia
 
-- Aplikacja jest testowana na ten moment tylko na Androidzie.
 - Imiona zwierząt zaczynające się od polskiej litery mogą trafić na koniec listy (sortowanie `COLLATE NOCASE` rozpoznaje tylko litery ASCII).
+- Baza danych na urządzeniu nie jest szyfrowana (szczegóły w [`docs/security.md`](docs/security.md)).

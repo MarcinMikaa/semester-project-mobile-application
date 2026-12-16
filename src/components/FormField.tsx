@@ -22,21 +22,24 @@ type FormFieldProps = {
   multiline?: boolean;
   maxLength?: number;
   placeholder?: string;
+  hint?: string;
   autoCapitalize?: TextInputProps['autoCapitalize'];
 };
 
-export function FormField({ label, error, multiline = false, ...inputProps }: FormFieldProps) {
+export function FormField({ label, error, hint, multiline = false, ...inputProps }: FormFieldProps) {
   return (
     <View style={styles.container}>
       <FieldLabel text={label} />
       <TextInput
         accessibilityLabel={label}
+        accessibilityHint={hint}
         multiline={multiline}
         textAlignVertical={multiline ? 'top' : 'center'}
         placeholderTextColor={colors.textMuted}
         style={[styles.input, multiline && styles.multiline, error ? styles.inputError : null]}
         {...inputProps}
       />
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       <FieldError message={error} />
     </View>
   );
@@ -55,7 +58,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: radius,
     backgroundColor: colors.surface,
     fontSize: fontSize.md,
@@ -63,5 +66,6 @@ const styles = StyleSheet.create({
   },
   multiline: { minHeight: 120 },
   inputError: { borderColor: colors.danger },
+  hint: { marginTop: spacing.xs, fontSize: fontSize.sm, color: colors.textMuted },
   error: { marginTop: spacing.xs, fontSize: fontSize.sm, color: colors.danger },
 });
